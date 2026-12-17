@@ -7,9 +7,9 @@ The state model is implemented using the State pattern from the Gang Of Four.
 import abc
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import TracebackType
-from typing import cast
+from typing import ClassVar, cast
 
 from purgatory.domain.messages.base import Event
 from purgatory.domain.messages.events import (
@@ -65,7 +65,7 @@ class Context:
 
     @property
     def state(self) -> StateName:
-        return cast(StateName, self._state.name)
+        return self._state.name
 
     @property
     def opened_at(self) -> float | None:
@@ -107,13 +107,13 @@ class Context:
         failed = True
         for exctype_func in self.exclude_list:
             if isinstance(exctype_func, tuple):
-                exctype, func = cast(ExcludeTypeFunc, exctype_func)
+                exctype, func = exctype_func
             else:
                 exctype, func = (
-                    cast(ExcludeExcType, exctype_func),
+                    exctype_func,
                     cast(
                         Callable[[BaseException], bool],
-                        lambda exc: True,  # type: ignore
+                        lambda exc: True,
                     ),
                 )
 
@@ -161,9 +161,9 @@ class Context:
 
 
 class State(abc.ABC):
-    failure_count: int | None = None
-    opened_at: float | None = None
-    name: str = ""
+    failure_count: int
+    opened_at: float | None
+    name: ClassVar[StateName]
 
     @abc.abstractmethod
     def handle_new_request(self, context: Context) -> None:
@@ -182,8 +182,9 @@ class State(abc.ABC):
 class ClosedState(State):
     """In closed state, track for failure."""
 
-    failure_count: int
-    name: StateName = CLOSED
+    failure_count: int = field(default=0)
+    opened_at: float | None = field(default=None)
+    name: ClassVar[StateName] = CLOSED
 
     def __init__(self) -> None:
         self.failure_count = 0
@@ -209,15 +210,16 @@ class ClosedState(State):
 class OpenedState(State, Exception):
     """In open state, reopen after a TTL."""
 
-    opened_at: float
-    name: StateName = OPENED
+    name: ClassVar[StateName] = OPENED
 
     def __init__(self, circuit_name: CircuitName) -> None:
         Exception.__init__(self, f"Circuit {circuit_name} is open")
         self.opened_at = time.time()
+        self.failure_count = 0
         self.circuit_name = circuit_name
 
     def handle_new_request(self, context: Context) -> None:
+        assert self.opened_at
         closed_at = self.opened_at + context.ttl
         if time.time() > closed_at:
             context.set_state(HalfOpenedState())
@@ -243,7 +245,9 @@ class OpenedState(State, Exception):
 class HalfOpenedState(State):
     """In half open state, decide to reopen or to close."""
 
-    name: StateName = HALF_OPENED
+    name: ClassVar[StateName] = HALF_OPENED
+    failure_count: int = field(default=0)
+    opened_at: float | None = field(default=None)
 
     def handle_new_request(self, context: Context) -> None:
         """In half open state, we reset the failure counter to restart 0."""

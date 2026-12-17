@@ -80,12 +80,12 @@ class AsyncRedisRepository(AsyncAbstractRepository):
             raise ConfigurationError(  # coverage: ignore
                 "redis extra dependencies not installed."
             ) from exc
-        self.redis: AsyncRedis = aioredis.from_url(url)  # type: ignore
+        self.redis: AsyncRedis = aioredis.from_url(url)
         self.messages = []
         self.prefix = "cbr::"
 
     async def initialize(self) -> None:
-        await self.redis.initialize()  # type: ignore
+        await self.redis.initialize()
 
     async def get(self, name: CircuitName) -> Context | None:
         """Add a circuit breaker into the repository."""

@@ -10,6 +10,7 @@ unasync.unasync_files(
             "src/purgatory/service/_sync",
             additional_replacements={
                 "_async": "_sync",
+                "self.redis.initialize()": "pass",
             },
         ),
     ],
