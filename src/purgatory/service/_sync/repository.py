@@ -80,12 +80,12 @@ class SyncRedisRepository(SyncAbstractRepository):
             raise ConfigurationError(  # coverage: ignore
                 "redis extra dependencies not installed."
             ) from exc
-        self.redis: SyncRedis = aioredis.from_url(url)  # type: ignore
+        self.redis: SyncRedis = aioredis.from_url(url)
         self.messages = []
         self.prefix = "cbr::"
 
     def initialize(self) -> None:
-        self.redis.initialize()  # type: ignore
+        self.redis.initialize()
 
     def get(self, name: CircuitName) -> Context | None:
         """Add a circuit breaker into the repository."""

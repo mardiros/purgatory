@@ -5,11 +5,13 @@ try:
 
     AsyncRedis = AioRedis
 except ImportError:
-    AsyncRedis = Any  # type: ignore
+    AsyncRedis = Any
 
 try:
     from redis import Redis
 
-    SyncRedis = Redis
+    class SyncRedis(Redis):
+        def initialize(self) -> None:
+            """Implement a dummy initialize to be compatible with the async version."""
 except ImportError:
-    SyncRedis = Any  # type: ignore
+    SyncRedis = Any

@@ -49,11 +49,11 @@ docs = [
 
 [dependency-groups]
 dev = [
-    "mypy >=1.4.1,<2",
     "pytest >=8.3.3,<9",
     "pytest-asyncio >=0.24.0",
     "pytest-cov >=6.0.0,<7",
     "redis >=5.2.0,<6",
+    "ty >=1.4.0,<2",
     "types-redis >=4.6.0,<6",
     "unasync >=0.6.0,<7",
 ]
@@ -77,15 +77,6 @@ select = [
     "RUF", #  the ruff devleoper's own rules
 ]
 ignore = ["RUF022"]
-
-[tool.pyright]
-include = ["src"]
-typeCheckingMode = "strict"
-
-[[tool.mypy.overrides]]
-module = "purgatory.*"
-disallow_untyped_defs = true
-disallow_any_generics = true
 
 [tool.coverage.report]
 exclude_lines = ["except ImportError", "# coverage: ignore"]

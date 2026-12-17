@@ -43,26 +43,32 @@ def test_redis_respository_workflow(
 
     repository.inc_failures("foo", 1)
     breaker = repository.get("foo")
+    assert breaker
     assert breaker.failure_count == 1
 
     repository.inc_failures("foo", 2)
     breaker = repository.get("foo")
+    assert breaker
     assert breaker.failure_count == 2
 
     opened_at = time.time()
     repository.update_state("foo", state="opened", opened_at=opened_at)
     breaker = repository.get("foo")
+    assert breaker
     assert breaker.failure_count == 2
     assert breaker.opened_at == opened_at
 
     repository.update_state("foo", state="half-opened", opened_at=None)
     breaker = repository.get("foo")
+    assert breaker
     assert breaker.opened_at is None
 
     repository.reset_failure("foo")
     breaker = repository.get("foo")
+    assert breaker
     assert breaker.failure_count == 0
 
     repository.update_state("foo", state="closed", opened_at=None)
     breaker = repository.get("foo")
+    assert breaker
     assert breaker.opened_at is None

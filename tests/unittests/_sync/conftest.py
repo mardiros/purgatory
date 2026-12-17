@@ -29,6 +29,7 @@ class FakeRedis:
 
     @property
     def deserialized_storage(self):
+        assert self.storage is not None
         return {
             key: json.loads(val) if isinstance(val, str) else val
             for key, val in self.storage.items()
@@ -39,16 +40,19 @@ class FakeRedis:
         self.storage = {}
 
     def get(self, key) -> Any | None:
+        assert self.storage is not None
         if not self.initialized:
             raise RuntimeError("Unititialized")
         return self.storage.get(key)
 
     def set(self, key, val):
+        assert self.storage is not None
         if not self.initialized:
             raise RuntimeError("Unititialized")
         self.storage[key] = val
 
     def incr(self, key):
+        assert self.storage is not None
         if not self.initialized:
             raise RuntimeError("Unititialized")
         val = int(self.storage.get(key, 0)) + 1
